@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RiskWeave · A2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#182938;font:14px -apple-system,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}header{background:#122839;color:white}nav,main{max-width:1220px;margin:auto;padding:0 4%}nav,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{height:64px}b{font-size:17px}span,small,footer{color:#687a87;font-size:13px}nav span{color:#b7ceda}em{background:#94e3c8;color:#153e39;font-style:normal;border-radius:6px;padding:4px 7px;font: bold 13px monospace;margin-right:12px}h1{font-size:26px;margin:25px 0 6px}h2{font-size:16px;margin:0 0 14px}p{margin:6px 0;color:#617381;line-height:1.6}.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(290px,1fr);gap:18px;margin:20px 0 16px}section{background:white;border:1px solid #e1e7eb;border-radius:15px;padding:22px;box-shadow:0 4px 12px #14385704}button,select{cursor:pointer;font:inherit;border:1px solid #d8e1e6;border-radius:8px;background:white;color:inherit;padding:8px 12px}button.on{background:#193949;color:white;border-color:#193949}button:hover{border-color:#098675}.tabs{display:flex;gap:6px}strong{font-size:28px;letter-spacing:-.6px}svg{width:100%;display:block;margin:12px 0}label{display:block;color:#536777;font-size:13px;margin:15px 0 7px}select,input{width:100%;accent-color:#137b69;margin:0}#risk{color:#137b69}aside{background:#e6f6f0;color:#116452;border-radius:10px;padding:15px;margin-top:17px}aside span{color:#337862}aside strong{display:block;margin:5px 0}aside .row{padding-top:9px;border-top:1px solid #cae6dd;margin-top:8px}#bands button{flex:1}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}th,td{padding:11px 9px;border-bottom:1px solid #edf0f3}th{font-weight:400;color:#687a87;font-size:13px}td:first-child,th:first-child{text-align:left}.active{background:#eff9f5;color:#116452}footer{line-height:1.8;padding:16px 2px 35px}summary{cursor:pointer;color:#156858}pre{white-space:pre-wrap}#quote{font-size:12px}a{color:#156858}.line{align-items:end;flex-wrap:wrap}.chart{display:flex;flex-direction:column;justify-content:space-between}.table{overflow:auto} @media(max-width:820px){.grid{grid-template-columns:1fr}section{padding:15px}.line{gap:14px}nav span{font-size:11px}b{font-size:15px}}
+</style>
+<header><nav><b><em>◢</em>RiskWeave　<span>Scenario Lab</span></b><span>本地离线　/　模拟行情　/　无交易接口</span></nav></header>
+<main><div class="line"><div><h1>仓位实验室</h1><p>同一笔风险预算下，价格波动越大，能容纳的股数会怎样变化？</p></div><div id="samples" class="tabs"><button>样本 A</button><button>样本 B</button><button>样本 C</button></div></div>
+<div class="grid"><section class="chart"><div class="row"><b id="name"></b><small>tick-stock-panel</small></div><div class="line"><strong id="price"></strong><span id="quote"></span></div><div id="plot"></div><div class="row"><small>近 60 根日 K　·　红涨绿跌</small><small style="color:#b47127" id="note"></small></div></section>
+<section><div class="row"><b>模拟参数</b><small>Position Sizer</small></div>
+<label for="cash">模拟本金（元）</label><select id="cash"><option value="50000">50,000</option><option selected value="100000">100,000</option><option value="200000">200,000</option><option value="500000">500,000</option></select>
+<label class="row" for="slider">风险预算比例<b id="risk"></b></label><input id="slider" type="range" min="1" max="20" value="10">
+<label>假设退出价 · 波动下轨</label><div id="bands" class="tabs"><button>近端下轨</button><button>远端下轨</button></div>
+<aside id="answer" aria-live="polite"></aside></section></div>
+<section class="table"><div class="row"><b>两种情景对照</b><small>按每 100 股向下取整</small></div><table><thead><tr><th>情景</th><th>退出价（元）</th><th>原始股数</th><th>取整后</th><th>占用资金（元）</th><th>假设损失（元）</th></tr></thead><tbody id="rows"></tbody></table><p id="diff"></p></section>
+<footer>演示采用合成日线和预计算结果。下轨仅用于情景测算，未计费用、滑点和跳空，实际损失可能超出预算。<details><summary>查看计算依据、开源项目与许可</summary>
+每组生成 120 根日线，取末 14 日真实波幅的简单平均。<a href="https://github.com/shy3130/tick-stock-panel">tick-stock-panel</a> 的 compute_levels 生成距收盘价 1.5 倍和 2 倍平均真实波幅的下轨。将末日收盘价、下轨、模拟本金和预算传入 <a href="https://github.com/tradermonty/claude-trading-skills">TraderMonty 的 position-sizer</a>，仓位上限为本金。按元作统一计量单位。100 股是本实验的模拟单位。页面切换本地预计算结果，无实时行情或大模型调用。<pre>__LICENSE__</pre></details></footer></main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
+let i=0,k=0
+function draw(){
+const {bars,rows}=data[i],p=bars.at(-1).close,stop=rows[k].stop,a=+$('cash').value,r=+$('slider').value
+for(const [id,j] of [['samples',i],['bands',k]])Array.from($(id).children).forEach((b,t)=>{b.classList.toggle('on',t===j);b.setAttribute('aria-pressed',t===j);b.onclick=()=>{if(id==='samples')i=t;else k=t;draw()}})
+$('name').textContent=['样本 A · 上行','样本 B · 低波动','样本 C · 高波动'][i]
+$('price').textContent='¥ '+fmt(p)
+$('risk').textContent=(r/10).toFixed(1)+'%'
+$('note').textContent='┄ 退出价 '+fmt(stop)
+const hi=Math.max(...bars.map(b=>b.high))+.6,lo=Math.min(stop,...bars.map(b=>b.low))-.6,y=v=>14+248*(hi-v)/(hi-lo)
+let svg='<svg viewBox="0 0 660 300" role="img" aria-label="模拟日线和假设退出价">'
+for(let j=0;j<=4;j++){let v=lo+(hi-lo)*j/4;svg+='<path stroke="#e7edf0" d="M0 '+y(v)+'h600"/><text x="610" y="'+(y(v)+4)+'" fill="#738797" font-size="12">'+fmt(v)+'</text>'}
+function quote(b,j){$('quote').textContent='第 '+(61+j)+' 日　开 '+fmt(b.open)+'　高 '+fmt(b.high)+'　低 '+fmt(b.low)+'　收 '+fmt(b.close)}
+quote(bars[59],59)
+bars.forEach((b,j)=>{let x=5+j*10,c=b.close>=b.open?'#dc6254':'#0e927d';svg+='<path stroke="'+c+'" d="M'+x+' '+y(b.high)+'V'+y(b.low)+'"/><rect fill="'+c+'" x="'+(x-3.3)+'" y="'+y(Math.max(b.open,b.close))+'" width="6.6" height="'+Math.max(1,Math.abs(y(b.open)-y(b.close)))+'"/><rect data-j="'+j+'" x="'+(x-5)+'" width="10" height="275" fill="transparent"/>';if(j%15===0||j===59)svg+='<text x="'+Math.min(x,555)+'" y="290" font-size="12" fill="#738797">D'+(j+61)+'</text>'})
+$('plot').innerHTML=svg+'<path stroke="#c07b22" stroke-width="1.6" stroke-dasharray="6 4" pointer-events="none" d="M0 '+y(stop)+'h600"/></svg>'
+$('plot').onpointermove=e=>{let j=+e.target.dataset.j;if(bars[j])quote(bars[j],j)}
+$('plot').onpointerleave=()=>quote(bars[59],59)
+const ns=[]
+$('rows').innerHTML=rows.map(({grid,stop:s},j)=>{let n=grid[a+'-'+r],q=Math.floor(n/100)*100;ns.push(q);return '<tr class="'+(k===j?'active':'')+'"><td>'+['近端','远端'][j]+'</td><td>'+fmt(s)+'</td><td>'+n+'</td><td>'+q+'</td><td>'+fmt(q*p)+'</td><td>'+fmt(q*(p-s))+'</td></tr>'}).join('')
+$('answer').innerHTML='<span>模拟持股数量</span><strong>'+ns[k]+' 股</strong>占用本金 '+fmt(ns[k]*Math.round(p*100)/a)+'%<div class="row"><span>风险预算</span>¥ '+fmt(a*r/1000)+'</div>'
+$('diff').textContent=ns[0]===0?'预算不足以容纳一个模拟单位。':ns[0]===ns[1]?'按 100 股取整后，两种情景的股数相同。':'从近端切换到远端，每股假设损失增加 '+fmt(rows[0].stop-rows[1].stop)+' 元，模拟持股减少 '+(ns[0]-ns[1])+' 股。'
+}
+$('cash').onchange=$('slider').oninput=draw;draw()
+</script></html>
