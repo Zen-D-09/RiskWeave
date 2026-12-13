@@ -20,9 +20,7 @@ STORE = HOME / "results"
 STORE.mkdir(parents=True, exist_ok=True)
 PORT = int(os.getenv("RW_PORT", "18963"))
 HOST = f"http://127.0.0.1:{PORT}"
-os.environ.update(
-    DATA_DIR=str(HOME / "panel-data"), STATIC_DIR=str(PANEL / "frontend/dist")
-)
+os.environ.update(DATA_DIR=str(HOME / "panel-data"), STATIC_DIR=str(PANEL / "frontend/dist"))
 os.chdir(B)
 sys.path[:0] = [
     str(B),
@@ -42,18 +40,14 @@ def load(p):
 skills = {x["id"]: x for x in load(SK / "skills-index.yaml")["skills"]}
 flows = {p.stem: load(p) for p in sorted((SK / "workflows").glob("*.yaml"))}
 assert set(skills) == {p.parent.name for p in (SK / "skills").glob("*/SKILL.md")}
-assert set(flows) == set(
-    load(SK / "examples/workflows/replay-coverage.yaml")["covered"]
-)
+assert set(flows) == set(load(SK / "examples/workflows/replay-coverage.yaml")["covered"])
 for k, v in skills.items():
     v["files"] = [
         str(p.relative_to(SK / "skills" / k))
         for p in sorted((SK / "skills" / k).rglob("*"))
         if p.is_file()
         and not p.is_symlink()
-        and not any(
-            x.startswith(".") or x == "__pycache__" for x in p.relative_to(SK).parts
-        )
+        and not any(x.startswith(".") or x == "__pycache__" for x in p.relative_to(SK).parts)
         and p.suffix != ".pyc"
     ]
 app = FastAPI(
@@ -71,7 +65,7 @@ async def local(req: Request, call_next):
         req.headers.get("origin") != HOST or req.headers.get("x-rw") != "1"
     ):
         return PlainTextResponse("Local requests only", 403)
-    if int(req.headers.get("content-length", "0")) > 1500000:
+    if int(req.headers.get("content-length", "0")) > 3000000:
         return PlainTextResponse("Too large", 413)
     resp = await call_next(req)
     resp.headers.update(
@@ -154,16 +148,14 @@ def compute(rows, t):
         s = band["value"]
         if not 0 < s < c:
             raise ValueError("下轨不适用于当前价格精度")
-        n = calculate_position(
-            SizingParameters(t.cash, c, s, t.risk, max_position_pct=100)
-        )["final_recommended_shares"]
+        n = calculate_position(SizingParameters(t.cash, c, s, t.risk, max_position_pct=100))[
+            "final_recommended_shares"
+        ]
         q = n // t.lot * t.lot
         loss = float((Decimal(str(c)) - Decimal(str(s))) * q)
         if loss > t.cash * t.risk / 100 + 0.0001 or q * c > t.cash + 0.0001:
             raise ValueError("预算检查失败")
-        cases.append(
-            dict(stop=s, raw=n, shares=q, loss=round(loss, 2), value=round(q * c, 2))
-        )
+        cases.append(dict(stop=s, raw=n, shares=q, loss=round(loss, 2), value=round(q * c, 2)))
     if len(cases) != 2:
         raise ValueError("未获得两条有效波动下轨")
     return dict(
@@ -180,9 +172,7 @@ def compute(rows, t):
 def save(obj):
     key = datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:8]
     obj["id"] = key
-    (STORE / (key + ".json")).write_text(
-        json.dumps(obj, ensure_ascii=False, allow_nan=False)
-    )
+    (STORE / (key + ".json")).write_text(json.dumps(obj, ensure_ascii=False, allow_nan=False))
     return obj
 
 
@@ -198,13 +188,11 @@ async def trial(t: Trial, request: Request):
             ) as client:
                 r = await client.get(
                     "/api/kline/daily",
-                    params={"symbol": t.symbol, "days": 180},
+                    params={"symbol": t.symbol, "days": 730},
                     cookies=request.cookies,
                 )
                 if r.status_code != 200:
-                    raise ValueError(
-                        f"工作台日线请求失败 {r.status_code}，请检查登录或数据源"
-                    )
+                    raise ValueError(f"工作台日线请求失败 {r.status_code}，请检查登录或数据源")
                 payload = r.json()
             if payload["symbol"] != t.symbol:
                 raise ValueError("标的代码不匹配")
@@ -268,9 +256,7 @@ def history():
     items = []
     for p in sorted(STORE.glob("*.json"), reverse=True):
         o = json.loads(p.read_text())
-        items.append(
-            {k: o.get(k) for k in ("kind", "id", "flow", "symbol", "variant", "source")}
-        )
+        items.append({k: o.get(k) for k in ("kind", "id", "flow", "symbol", "variant", "source")})
     return items
 
 
@@ -284,6 +270,9 @@ def record(key: str):
     return FileResponse(p)
 
 
+from research import bind
+
+bind(api, HOME, SK, STORE, skills, flows, save)
 app.mount("/riskweave", api)
 app.mount("/", panel)
 if __name__ == "__main__":

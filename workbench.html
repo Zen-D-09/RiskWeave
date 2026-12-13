@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>RiskWeave · 金融研究台 A3</title>
+  /><title>RiskWeave · 金融研究台 A3-2</title>
   <style>
     * {
       box-sizing: border-box;
@@ -257,7 +257,7 @@
   <header>
     <b><em>RW</em> RiskWeave</b>
     <nav></nav>
-    <small>A3 试行版　·　本地研究</small>
+    <small>A3-2 试行版　·　本地研究</small>
   </header>
   <iframe id="native" title="Tick Stock Panel" hidden></iframe>
   <main></main>
@@ -562,6 +562,145 @@
               .join("\n"),
         );
     }
+    function runner(box, id, flow, x) {
+      const keys = flow ? [...new Set(x.steps.map((s) => s.skill))] : [id],
+        enabled = keys.filter((k) => catalog.features[k]),
+        needs = enabled.filter(
+          (k) =>
+            catalog.features[k].mode === "input" ||
+            k === "stockbee-20pct-study",
+        );
+      const panel = document.createElement("article");
+      panel.style.cssText =
+        "margin:12px 0;background:#eff7f6;padding:16px;border:1px solid #cce6de";
+      const seed =
+        needs.length === 1
+          ? catalog.features[needs[0]].template
+          : needs.length
+            ? ""
+            : "";
+      const help = enabled
+        .map(
+          (k) =>
+            "<p><b>" +
+            esc(k) +
+            "</b> · " +
+            esc(catalog.features[k].note) +
+            "</p>",
+        )
+        .join("");
+      panel.innerHTML =
+        '<div class="bar"><b>使用我的研究数据</b><small>' +
+        (last
+          ? esc(last.symbol) +
+            " · " +
+            last.rows.length +
+            " 根日线 · " +
+            esc(last.rows.at(-1).date)
+          : "尚未选择记录") +
+        "</small></div>";
+      if (!last) {
+        panel.innerHTML +=
+          '<button onclick="go(0)">先运行一次日线实验</button>';
+        box.prepend(panel);
+        return;
+      }
+      panel.innerHTML +=
+        "<p>" +
+        (flow ? "原生计算按可适配节点独立运行，缺少的输入会列在摘要里。" : "") +
+        "本地解读仅使用方法节选、行情摘要和补充材料的前 1,700 字。请核实模型输出。</p>" +
+        (help
+          ? "<details><summary>查看可运行的 " +
+            enabled.length +
+            " 个模块及计算口径</summary>" +
+            help +
+            "</details>"
+          : "") +
+        "<details " +
+        (needs.length ? "open" : "") +
+        "><summary>补充数据与问题</summary><small>" +
+        (needs.length > 1
+          ? "按 Skill ID 分组，缺项可留空。回测统计留空会运行独立均线模拟。"
+          : needs.length
+            ? "输入 " + esc(needs[0]) + " 的材料或选择文本文件。"
+            : "可补充上下文。") +
+        ' 不要填写密码或密钥。</small><input type="file" class="wide" accept=".csv,.json,.txt,.md" id="attachment"><textarea id="extra" placeholder="粘贴持仓、研究指标、事件资料或研究背景" rows="4" style="display:block;width:100%;margin:9px 0;resize:vertical"></textarea><input class="wide" id="question" maxlength="300" placeholder="给本地模型的核对问题（可选）"></details>' +
+        '<div class="row" style="margin-top:10px">' +
+        (enabled.length
+          ? '<button class="go" data-mode="native">' +
+            (enabled.some((k) => catalog.features[k].mode === "public")
+              ? "读取公开美股数据并计算"
+              : "运行原生计算") +
+            "</button>"
+          : "") +
+        '<button data-mode="local">本地模型解读</button><button data-mode="check">核对输入</button></div><div id="response" style="margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere"></div>';
+      box.prepend(panel);
+      const field = panel.querySelector("#extra"),
+        response = panel.querySelector("#response"),
+        current = last.id;
+      field.value = seed;
+      panel.querySelector("#attachment").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        if (f.size > 1000000) {
+          response.textContent = "文件超过 1 MB";
+          return;
+        }
+        field.value = await f.text();
+      };
+      const buttons = panel.querySelectorAll("button[data-mode]");
+      buttons.forEach(
+        (b) =>
+          (b.onclick = async () => {
+            const mode = b.dataset.mode;
+            response.textContent = "正在处理，请稍候…";
+            buttons.forEach((x) => (x.disabled = true));
+            try {
+              const result = await request(
+                "research/" +
+                  (flow ? "flows" : "skills") +
+                  "/" +
+                  id +
+                  "/" +
+                  mode,
+                {
+                  trial: current,
+                  extra: field.value,
+                  question: panel.querySelector("#question").value,
+                },
+              );
+              response.textContent = "";
+              const report = document.createElement("pre");
+              report.style.cssText =
+                "background:white;max-height:280px;overflow:auto";
+              const files = Object.keys(result.reports),
+                sel = document.createElement("select");
+              for (const f of files) sel.add(new Option(f, f));
+              sel.className = "wide";
+              sel.onchange = () =>
+                (report.textContent = result.reports[sel.value]);
+              sel.onchange();
+              const btn = document.createElement("button");
+              btn.textContent = "导出本次结果";
+              btn.onclick = () =>
+                download(id + "-result.json", JSON.stringify(result, null, 2));
+              response.append(
+                sel,
+                report,
+                btn,
+                document.createTextNode(
+                  result.id ? "　已保存至研究记录" : "　核对结果不写入历史",
+                ),
+              );
+            } catch (e) {
+              response.textContent = e.message;
+            } finally {
+              buttons.forEach((x) => (x.disabled = false));
+            }
+          }),
+      );
+    }
+
     function library(flow, key) {
       const all = flow ? catalog.flows : catalog.skills,
         ids = Object.keys(all),
@@ -570,8 +709,8 @@
         header(
           flow ? "工作流 · " + ids.length : "Skill 库 · " + ids.length,
           flow
-            ? "使用上游离线样例回放。人工判断及外部数据由样例提供，不会使用你的账户。"
-            : "查看完整说明、脚本和依赖。可将当前研究记录与所选 Skill 打包为本地任务。",
+            ? "使用自己的日线核对研究步骤，也可在下方单独运行上游样例。"
+            : "使用当前日线记录运行原生计算或本地模型，查看完整说明和依赖。",
         ) +
         '<div class="grid"><section><input class="wide" id="q" placeholder="搜索名称、分类或关键词">' +
         (flow
@@ -745,6 +884,7 @@
               ].join("\n\n"),
             );
         }
+        runner(box, id, flow, x);
       }
       show(
         key && all[key] ? key : flow ? "market-regime-daily" : "position-sizer",
@@ -770,8 +910,8 @@
     }
     async function historyList() {
       main.innerHTML =
-        header("研究记录", "记录保存在本机，样例回放与日线测算分开显示。") +
-        '<div class="grid"><section><select class="wide" id="kind"><option value="trial">日线测算</option><option value="replay">样例回放</option></select><div id="list"></div></section><section id="info"></section></div>';
+        header("研究记录", "按日线测算、Skill 与流程研究、样例回放分别查阅。") +
+        '<div class="grid"><section><select class="wide" id="kind"><option value="trial">日线测算</option><option value="research">Skill 与流程研究</option><option value="replay">样例回放</option></select><div id="list"></div></section><section id="info"></section></div>';
       const t = turn,
         items = await request("history");
       if (t !== turn) return;
@@ -828,6 +968,7 @@
     }
     async function start() {
       catalog = await request("catalog");
+      catalog.features = await request("features");
       const h = (await request("history")).find((r) => r.kind === "trial");
       if (h) last = await request("history/" + h.id);
       go(0);

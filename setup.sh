@@ -25,4 +25,7 @@ mkdir -p "$root/research/.agents"
 if [[ ! -e "$root/research/.agents/skills" ]]; then
     ln -s ../../skills/skills "$root/research/.agents/skills"
 fi
+# Optional local inference client. This does not install or launch a model.
+if [[ ! -e "$root/model-env/bin/python" ]]; then uv venv --python 3.12 "$root/model-env"; fi
+uv pip install --python "$root/model-env/bin/python" lmstudio==1.5.0
 echo "To start: bash start.sh"

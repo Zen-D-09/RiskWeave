@@ -64,3 +64,26 @@ PATH="$PWD/.venv/bin:$PATH" .venv/bin/python scripts/workflow_replay.py check
 ```
 
 The replay runner is isolated from the daily lab's market data. A passing offline replay does not establish live coverage for all services. Keep the loopback service private. The runtime directory can contain market history, credentials configured in the native panel and research notes. Never publish it.
+
+## Data-aware research · A3-2
+
+Run a daily experiment first, or reuse a saved experiment from history. Select a Skill or workflow, review the active record and inspect the input requirements. A native run saves the reports and the list of completed and pending modules. Missing inputs can block a run. Manual decisions stay open.
+
+| Verified route | Test scope |
+|---|---|
+| 81 Skills and 14 workflows | Checked record association at every endpoint. Tested text generation for each entry using a daily summary and either a method excerpt or a workflow step list. |
+| 9 historical-data adapters | Position sizing, volatility targeting, weekly price action, downtrend duration, three Stockbee studies/screens, setup tracking and backtest evaluation |
+| 3 US market adapters | Public breadth and uptrend CSVs feed exposure analysis under one run ID. The selected stock is only a record link for this route. |
+| 8 supplementary-input adapters | Tested with examples for holdings, relative strength, navigation, dividend planning and monitoring, quality checks, trade review and postmortems |
+
+On the test dataset, 11 of 14 workflows produced at least one native result with historical or public data. Three required supplemental inputs and were checked separately with examples. An adapter executes a specific routine within a Skill. Other steps can require research, manual approval, a provider such as FMP or a separate agent. These checks do not establish end-to-end workflow completion or coverage of every upstream feature.
+
+The default backtest evaluates a single series using a 5/20 moving average signal and the next open. It omits fees, liquidity limits and slippage. Setup tracking can include rejected observations and reserves the last five sessions for outcome checks. A single symbol cannot replicate a broad universe scan. Check volume units, currencies and market assumptions. US filters retain upstream thresholds.
+
+Optional text review requires LM Studio running locally with `qwen2.5-1.5b-instruct` available. Re-run setup to install the isolated SDK client. The model receives a summary, up to 3,500 characters of Skill instructions or workflow step names, up to 1,700 characters of supplemental text and a question. It has no tools. Responses can be incorrect. Never enter credentials.
+
+Run the following against a saved experiment with sufficient history. Omit `--public` to skip public US data retrieval and `--model` to skip local inference. This writes reports to local history. Example-dependent modules require separate inputs.
+
+```sh
+python3 verify_research.py YOUR_EXPERIMENT_ID --public --model
+```
