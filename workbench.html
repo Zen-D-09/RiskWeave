@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>RiskWeave · 金融研究台 A3</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f6f8;
+      color: #172e41;
+      font:
+        14px/1.55 -apple-system,
+        "PingFang SC",
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    header,
+    nav,
+    .row,
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      background: #10283b;
+      padding: 13px 3%;
+      color: white;
+      gap: 26px;
+    }
+    header b {
+      font-size: 19px;
+    }
+    em {
+      font: bold 13px monospace;
+      background: #96e3cf;
+      color: #153a38;
+      padding: 4px 7px;
+      border-radius: 6px;
+    }
+    nav button {
+      color: #cad6de;
+      border: 0;
+      background: none;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      background: white;
+      color: inherit;
+      border: 1px solid #d4dfe5;
+      border-radius: 8px;
+      padding: 8px 13px;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #138975;
+      color: #128672;
+    }
+    button.on,
+    button.go {
+      background: #117767;
+      color: white;
+      border-color: #117767;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    header small {
+      margin-left: auto;
+      color: #b0c7d7;
+    }
+    main {
+      max-width: 1260px;
+      margin: auto;
+      padding: 20px 3%;
+    }
+    h1 {
+      font-size: 25px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 12px;
+    }
+    p,
+    small,
+    label {
+      color: #587083;
+    }
+    small {
+      font-size: 12px;
+    }
+    p {
+      margin: 5px 0 13px;
+    }
+    .bar {
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+    section,
+    article {
+      border: 1px solid #dfe7ed;
+      border-radius: 14px;
+      background: white;
+      padding: 19px;
+      min-width: 0;
+      overflow: auto;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(255px, 29%) minmax(0, 1fr);
+      gap: 18px;
+    }
+    label {
+      display: block;
+      margin-bottom: 10px;
+    }
+    label input,
+    label select,
+    #form button,
+    .wide {
+      display: block;
+      width: 100%;
+      margin-top: 5px;
+    }
+    input {
+      color: #122f45;
+    }
+    button.pick {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 5px 0;
+      padding: 10px;
+      font-size: 13px;
+    }
+    button.pick small {
+      display: block;
+      color: inherit;
+      opacity: 0.78;
+    }
+    #list {
+      max-height: 60vh;
+      overflow: auto;
+    }
+    strong {
+      display: block;
+      font-size: 22px;
+      margin: 4px 0;
+    }
+    article {
+      background: #f5f9fa;
+      flex: 1;
+      padding: 13px;
+      min-width: 128px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+      text-align: right;
+      margin: 12px 0;
+    }
+    td,
+    th {
+      padding: 10px;
+      border-bottom: 1px solid #e3ebf0;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      color: #56717f;
+      font-weight: 400;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 48vh;
+      overflow: auto;
+      background: #f5f8fa;
+      padding: 14px;
+      font:
+        13px/1.62 ui-monospace,
+        monospace;
+    }
+    details {
+      margin-top: 12px;
+    }
+    summary,
+    a {
+      cursor: pointer;
+      color: #087765;
+    }
+    iframe {
+      display: block;
+      border: 0;
+      width: 100%;
+      height: calc(100vh - 66px);
+    }
+    svg path {
+      fill: none;
+    }
+    svg {
+      width: 100%;
+      display: block;
+      margin: 14px 0;
+    }
+    .bad {
+      color: #af472d;
+    }
+    #status {
+      font-size: 13px;
+    }
+    button.tag {
+      font-size: 12px;
+      padding: 5px 8px;
+    }
+    #native[hidden] {
+      display: none;
+    }
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      #list {
+        max-height: 180px;
+      }
+      header {
+        gap: 8px;
+      }
+      header small {
+        display: none;
+      }
+      nav {
+        gap: 0;
+      }
+      nav button {
+        padding: 7px;
+      }
+      iframe {
+        height: 80vh;
+      }
+    }
+  </style>
+  <header>
+    <b><em>RW</em> RiskWeave</b>
+    <nav></nav>
+    <small>A3 试行版　·　本地研究</small>
+  </header>
+  <iframe id="native" title="Tick Stock Panel" hidden></iframe>
+  <main></main>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      main = $("main"),
+      esc = (x) =>
+        String(x ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;"),
+      fmt = (x) => x.toLocaleString("zh-CN", { maximumFractionDigits: 2 }),
+      money = (n) => "¥ " + fmt(n);
+    const labels = [
+        "风险实验",
+        "原版工作台",
+        "Skill 库",
+        "工作流",
+        "研究记录",
+        "模拟演示",
+      ],
+      cats = {
+        "market-regime": "市场环境",
+        "core-portfolio": "核心组合",
+        "dividend-income": "股息收入",
+        "swing-opportunity": "波段机会",
+        "trade-planning": "交易规划",
+        "trade-memory": "交易复盘",
+        "strategy-research": "策略研究",
+        "advanced-satellite": "进阶分析",
+        meta: "工具管理",
+      },
+      titles = [
+        "核心组合周检",
+        "财报动量周检",
+        "股息周检",
+        "每日市场环境",
+        "月度表现复盘",
+        "多资产机会",
+        "组合持仓复核",
+        "逆向持仓分析",
+        "强势股研究",
+        "事件驱动分析",
+        "形态识别训练",
+        "策略研究流程",
+        "每日波段机会",
+        "交易记录复盘",
+      ];
+    let catalog,
+      last,
+      tab = 0,
+      turn = 0;
+    async function request(url, payload) {
+      const r = await fetch(
+        url,
+        payload
+          ? {
+              method: "POST",
+              headers: { "X-RW": "1", "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            }
+          : {},
+      );
+      if (!r.ok) {
+        let msg = await r.text();
+        try {
+          const d = JSON.parse(msg);
+          msg =
+            typeof d.detail === "string"
+              ? d.detail
+              : "请核对标的代码和参数范围";
+        } catch {}
+        throw Error(msg.slice(0, 350));
+      }
+      return r.json();
+    }
+    function header(a, b) {
+      return (
+        '<div class="bar"><div><h1>' +
+        a +
+        "</h1><p>" +
+        b +
+        '</p></div><span id="status"></span></div>'
+      );
+    }
+    function alertMsg(x) {
+      if ($("#status")) $("#status").textContent = x;
+    }
+    function download(file, text) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([text], { type: "text/plain;charset=utf-8" }),
+      );
+      a.download = file;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    }
+    function go(n, key) {
+      tab = n;
+      turn++;
+      $("nav").innerHTML = labels
+        .map(
+          (l, i) =>
+            '<button class="' +
+            (n === i ? "on" : "") +
+            '" onclick="go(' +
+            i +
+            ')">' +
+            l +
+            "</button>",
+        )
+        .join("");
+      $("#native").hidden = n !== 1;
+      main.hidden = n === 1;
+      main.innerHTML = "";
+      if (n === 1) {
+        if (!$("#native").hasAttribute("src")) $("#native").src = "/";
+        return;
+      }
+      if (n === 0) lab();
+      if (n === 2 || n === 3) library(n === 3, key);
+      if (n === 4) historyList();
+      if (n === 5)
+        main.innerHTML = '<iframe title="模拟演示" src="demo"></iframe>';
+    }
+    function lab() {
+      main.innerHTML =
+        header(
+          "日线风险实验",
+          "从原版工作台读取行情，比较两种波动下轨下的模拟仓位。",
+        ) +
+        `<div class="grid"><section><h2>实验参数</h2><form id="form"><label>标的代码<input id="symbol" list="watch" pattern="[0-9]{6}[.](SH|SZ|BJ)" value="600519.SH" required></label><datalist id="watch"></datalist><label>模拟本金（元）<input id="cash" type="number" min="1" max="10000000000" value="500000" required></label><div class="row"><label style="flex:1">风险预算 %<input id="risk" type="number" min="0.01" step="0.01" max="100" value="2" required></label><label style="flex:1">每组股数<input id="lot" type="number" min="1" max="100000" value="100" required></label></div><label>可选 · 用 CSV 替代工作台日线<input type="file" id="csv" accept=".csv"></label><button class="go" id="run">读取日线并测算</button></form><details><summary>数据格式与口径</summary><p>日期升序，至少 21 行。列名为 date,open,high,low,close,volume，日期使用 YYYY-MM-DD。取 14 日真实波幅均值，按 1.5 倍及 2 倍生成下轨。20 日波动率以 252 日年化。整组向下取整。</p></details><p>示例参数可修改。仅模拟，未计入滑点、跳空和手续费。</p></section><section id="out"></section></div>`;
+      request("/api/watchlist")
+        .then((d) => {
+          if ($("#watch"))
+            $("#watch").innerHTML = d.symbols
+              .map((s) => '<option value="' + esc(s) + '">')
+              .join("");
+        })
+        .catch(() => {});
+      if (last) {
+        for (const id of ["symbol", "cash", "risk", "lot"])
+          $("#" + id).value = last[id];
+        result(last);
+      } else
+        $("#out").innerHTML =
+          '<h2>等待第一次测算</h2><p>选择标的或导入 CSV。结果只保存在本机。也可以先打开无网络依赖的模拟演示。</p><button onclick="go(5)">查看 480 组模拟情景</button>';
+      $("#form").onsubmit = async (e) => {
+        e.preventDefault();
+        let ticket = turn;
+        const b = $("#run");
+        b.disabled = true;
+        alertMsg("读取中，请稍候…");
+        try {
+          const file = $("#csv").files[0];
+          if (file?.size > 1200000) throw Error("文件超过 1.2 MB");
+          const d = await request("trial", {
+            symbol: $("#symbol").value,
+            cash: +$("#cash").value,
+            risk: +$("#risk").value,
+            lot: +$("#lot").value,
+            data: file ? (await file.text()) || "empty" : "",
+          });
+          if (ticket === turn) {
+            last = d;
+            result(d);
+            alertMsg("已保存至本地研究记录");
+          }
+        } catch (e) {
+          if (ticket === turn) {
+            alertMsg("本次未完成");
+            $("#out").innerHTML = '<p class="bad">' + esc(e.message) + "</p>";
+          }
+        } finally {
+          b.disabled = false;
+        }
+      };
+    }
+    function result(d) {
+      const bars = d.rows,
+        c = bars.at(-1),
+        hi = Math.max(...bars.map((b) => b.high)),
+        lo = Math.min(...bars.map((b) => b.low), ...d.cases.map((a) => a.stop)),
+        y = (v) => 10 + (156 * (hi - v)) / (hi - lo),
+        step = 660 / bars.length;
+      let chart =
+        '<svg viewBox="0 0 752 190" role="img" aria-label="日线与两条假设退出价">';
+      for (let i = 0; i <= 4; i++)
+        chart += '<path stroke="#e3ebef" d="M0 ' + (10 + i * 39) + 'h660"/>';
+      bars.forEach((b, i) => {
+        const x = (i + 0.5) * step,
+          color = b.close >= b.open ? "#d15c4a" : "#128677";
+        chart +=
+          "<g><title>" +
+          b.date +
+          " · 收盘 " +
+          b.close +
+          '</title><path stroke="' +
+          color +
+          '" d="M' +
+          x +
+          " " +
+          y(b.low) +
+          "V" +
+          y(b.high) +
+          '"/><path stroke-width="' +
+          step * 0.65 +
+          '" stroke="' +
+          color +
+          '" d="M' +
+          x +
+          " " +
+          y(b.open) +
+          "V" +
+          y(b.close) +
+          '"/></g>';
+      });
+      d.cases.forEach((b, i) => {
+        const color = ["#84612f", "#6653ac"][i];
+        chart +=
+          '<path stroke="' +
+          color +
+          '" stroke-dasharray="5 3" d="M0 ' +
+          y(b.stop) +
+          "H660L675 " +
+          (125 + i * 28) +
+          '"/><text x="680" y="' +
+          (130 + i * 28) +
+          '" fill="' +
+          color +
+          '" font-size="13">' +
+          b.stop +
+          "</text>";
+      });
+      chart +=
+        '<text y="188" fill="#648090" font-size="12">' +
+        bars[0].date +
+        '</text><text x="584" y="188" fill="#648090" font-size="12">' +
+        c.date +
+        "</text></svg>";
+      $("#out").innerHTML =
+        '<div class="bar"><b>' +
+        esc(d.symbol) +
+        " · " +
+        bars.length +
+        " 根日线</b><small>" +
+        esc(d.source) +
+        '</small></div><div class="row">' +
+        [
+          ["末日收盘", money(c.close)],
+          ["20 日年化波动率", (d.vol * 100).toFixed(2) + "%"],
+          ["模拟风险预算", money((d.cash * d.risk) / 100)],
+        ]
+          .map(
+            ([l, v]) =>
+              "<article><small>" +
+              l +
+              "</small><strong>" +
+              v +
+              "</strong></article>",
+          )
+          .join("") +
+        "</div>" +
+        chart +
+        "<table><tr><th>下轨</th><th>假设退出价</th><th>原始股数</th><th>取整后</th><th>假设损失</th></tr>" +
+        d.cases
+          .map(
+            (v, i) =>
+              "<tr><td>" +
+              ["近端", "远端"][i] +
+              "</td><td>" +
+              fmt(v.stop) +
+              "</td><td>" +
+              v.raw +
+              "</td><td><b>" +
+              v.shares +
+              "</b></td><td>" +
+              money(v.loss) +
+              "</td></tr>",
+          )
+          .join("") +
+        "</table><p>本次本金 " +
+        money(d.cash) +
+        "，预算 " +
+        d.risk +
+        "%，每组 " +
+        d.lot +
+        " 股。两种情景相差 " +
+        (d.cases[0].shares - d.cases[1].shares) +
+        ' 股。</p><div class="row"><button id="export">导出 JSON</button><button id="prices">导出价格 CSV</button><button onclick="go(2,\'position-sizer\')">查看仓位 Skill →</button></div>';
+      $("#export").onclick = () =>
+        download(d.id + ".json", JSON.stringify(d, null, 2));
+      $("#prices").onclick = () =>
+        download(
+          d.symbol + ".csv",
+          "date,open,high,low,close,volume\n" +
+            bars
+              .map((b) =>
+                [b.date, b.open, b.high, b.low, b.close, b.volume].join(","),
+              )
+              .join("\n"),
+        );
+    }
+    function library(flow, key) {
+      const all = flow ? catalog.flows : catalog.skills,
+        ids = Object.keys(all),
+        title = (id) => (flow ? titles[ids.indexOf(id)] : all[id].display_name);
+      main.innerHTML =
+        header(
+          flow ? "工作流 · " + ids.length : "Skill 库 · " + ids.length,
+          flow
+            ? "使用上游离线样例回放。人工判断及外部数据由样例提供，不会使用你的账户。"
+            : "查看完整说明、脚本和依赖。可将当前研究记录与所选 Skill 打包为本地任务。",
+        ) +
+        '<div class="grid"><section><input class="wide" id="q" placeholder="搜索名称、分类或关键词">' +
+        (flow
+          ? ""
+          : '<select class="wide" id="cat"><option value="">全部分类</option>' +
+            Object.entries(cats)
+              .map(([k, v]) => '<option value="' + k + '">' + v + "</option>")
+              .join("") +
+            "</select>") +
+        '<div id="list"></div></section><section id="info"></section></div>';
+      function filter() {
+        const q = $("#q").value.toLowerCase();
+        $("#list").innerHTML =
+          ids
+            .filter(
+              (id) =>
+                (flow ||
+                  !$("#cat").value ||
+                  $("#cat").value === all[id].category) &&
+                [title(id), id, all[id].summary, cats[all[id].category]]
+                  .join(" ")
+                  .toLowerCase()
+                  .includes(q),
+            )
+            .map(
+              (id) =>
+                '<button class="pick ' +
+                (key === id ? "on" : "") +
+                '" data-id="' +
+                id +
+                '">' +
+                esc(title(id)) +
+                "<small>" +
+                esc(flow ? id : cats[all[id].category]) +
+                "</small></button>",
+            )
+            .join("") || "没有匹配项";
+        $("#list")
+          .querySelectorAll("button")
+          .forEach((b) => (b.onclick = () => show(b.dataset.id)));
+      }
+      $("#q").oninput = filter;
+      if (!flow) $("#cat").onchange = filter;
+      function show(id) {
+        key = id;
+        filter();
+        const x = all[id],
+          box = $("#info");
+        box.innerHTML =
+          "<h2>" +
+          esc(title(id)) +
+          "</h2><p>" +
+          esc(flow ? x.when_to_run : x.summary) +
+          "</p>";
+        if (flow) {
+          box.innerHTML +=
+            '<div class="row">' +
+            x.steps
+              .map(
+                (s, i) =>
+                  '<button class="tag" data-s="' +
+                  esc(s.skill) +
+                  '">' +
+                  (i + 1) +
+                  " · " +
+                  esc(s.name) +
+                  "</button>",
+              )
+              .join("") +
+            "</div><p>原流程依赖 · " +
+            esc(x.api_profile) +
+            "　" +
+            esc(x.estimated_minutes) +
+            ' 分钟</p><div class="row"><select id="variant"><option value="required-only">基础样例</option><option value="full-path">完整路径样例</option></select><button class="go" id="play">运行离线回放</button></div><div id="reports"></div><details><summary>完整工作流定义</summary><pre>' +
+            esc(JSON.stringify(x, null, 2)) +
+            "</pre></details>";
+          box.querySelectorAll("[data-s]").forEach((b) => {
+            if (catalog.skills[b.dataset.s])
+              b.onclick = () => go(2, b.dataset.s);
+            else b.disabled = true;
+          });
+          $("#play").onclick = async (e) => {
+            const b = e.target;
+            b.disabled = true;
+            alertMsg("正在回放…");
+            try {
+              let d = await request(
+                "replay/" + id + "/" + $("#variant").value,
+                {},
+              );
+              if (b.isConnected) {
+                reports(d);
+                alertMsg("样例回放完成 · 已存档");
+              }
+            } catch (e) {
+              alertMsg(e.message);
+            } finally {
+              b.disabled = false;
+            }
+          };
+        } else {
+          box.innerHTML +=
+            '<div class="row"><button id="task" class="go">导出研究任务</button><button id="plain">只导出 Skill</button><small>' +
+            (last
+              ? "关联 " + esc(last.symbol) + " · " + last.rows.at(-1).date
+              : "未关联日线") +
+            "</small></div><details><summary>所需输入、输出和外部服务</summary><pre>" +
+            esc(
+              JSON.stringify(
+                {
+                  integrations: x.integrations,
+                  inputs: x.inputs,
+                  outputs: x.outputs,
+                },
+                null,
+                2,
+              ),
+            ) +
+            '</pre></details><div class="row">' +
+            (x.workflows || [])
+              .map(
+                (f) =>
+                  '<button class="tag" data-f="' +
+                  esc(f) +
+                  '">' +
+                  esc(f) +
+                  "</button>",
+              )
+              .join("") +
+            '</div><select class="wide" id="file">' +
+            ["SKILL.md", ...x.files.filter((f) => f !== "SKILL.md")]
+              .map((f) => "<option>" + esc(f) + "</option>")
+              .join("") +
+            '</select><pre id="doc"></pre>';
+          box
+            .querySelectorAll("[data-f]")
+            .forEach((b) => (b.onclick = () => go(3, b.dataset.f)));
+          const read = async (f) =>
+            (
+              await fetch(
+                "doc?skill=" +
+                  encodeURIComponent(id) +
+                  "&file=" +
+                  encodeURIComponent(f),
+              )
+            ).text();
+          const file = $("#file"),
+            doc = $("#doc");
+          file.onchange = async () => {
+            const f = file.value;
+            doc.textContent =
+              /\.(png|jpg|jpeg|gif|pdf|zip|webp|woff2|ico|xlsx)$/i.test(f)
+                ? "二进制文件保留在本地原仓库。"
+                : await read(f);
+          };
+          file.onchange();
+          $("#plain").onclick = async () =>
+            download(id + ".md", await read("SKILL.md"));
+          $("#task").onclick = async () =>
+            download(
+              id + "-research.md",
+              [
+                "# RiskWeave · " + id,
+                "仅研究用途。先检查市场、复权口径、缺失输入和外部授权，无法适用时列出缺口。禁止下单。",
+                "本地 Skill 路径相对于上游根目录：skills/" + id + "/SKILL.md",
+                "https://github.com/tradermonty/claude-trading-skills/tree/60eebfb7322648413b850d28ba223511ce2936ad/skills/" +
+                  id,
+                await read("SKILL.md"),
+                "## 当前上下文（不代表已执行）",
+                JSON.stringify(last, null, 2),
+              ].join("\n\n"),
+            );
+        }
+      }
+      show(
+        key && all[key] ? key : flow ? "market-regime-daily" : "position-sizer",
+      );
+    }
+    function reports(d) {
+      const files = Object.keys(d.reports);
+      $("#reports").innerHTML =
+        "<p>" +
+        esc(d.flow) +
+        " · " +
+        esc(d.variant) +
+        " · " +
+        files.length +
+        ' 份文本输出</p><select id="artifact" class="wide">' +
+        files.map((f) => "<option>" + esc(f) + "</option>").join("") +
+        '</select><pre id="report"></pre><button id="save">导出回放记录</button>';
+      $("#artifact").onchange = () =>
+        ($("#report").textContent = d.reports[$("#artifact").value]);
+      $("#artifact").onchange();
+      $("#save").onclick = () =>
+        download(d.id + ".json", JSON.stringify(d, null, 2));
+    }
+    async function historyList() {
+      main.innerHTML =
+        header("研究记录", "记录保存在本机，样例回放与日线测算分开显示。") +
+        '<div class="grid"><section><select class="wide" id="kind"><option value="trial">日线测算</option><option value="replay">样例回放</option></select><div id="list"></div></section><section id="info"></section></div>';
+      const t = turn,
+        items = await request("history");
+      if (t !== turn) return;
+      function filter() {
+        const records = items.filter((i) => i.kind === $("#kind").value);
+        $("#list").innerHTML =
+          records
+            .map(
+              (d) =>
+                '<button class="pick" data-key="' +
+                d.id +
+                '">' +
+                esc(d.symbol || d.flow) +
+                "<small>" +
+                d.id.slice(0, 15) +
+                " " +
+                esc(d.variant || "") +
+                "</small></button>",
+            )
+            .join("") || "暂无记录";
+        $("#info").innerHTML = "";
+        $("#list")
+          .querySelectorAll("button")
+          .forEach(
+            (b) =>
+              (b.onclick = async () => {
+                const d = await request("history/" + b.dataset.key);
+                if (t !== turn || !b.isConnected) return;
+                $("#list")
+                  .querySelectorAll("button")
+                  .forEach((x) => x.classList.toggle("on", x === b));
+                if (d.kind === "trial") {
+                  $("#info").innerHTML =
+                    '<div id="out"></div><button id="reuse">将此记录带入实验与 Skill 库</button>';
+                  result(d);
+                  $("#reuse").onclick = () => {
+                    last = d;
+                    go(0);
+                  };
+                  $("#out button:last-child").onclick = () => {
+                    last = d;
+                    go(2, "position-sizer");
+                  };
+                } else {
+                  $("#info").innerHTML = '<div id="reports"></div>';
+                  reports(d);
+                }
+              }),
+          );
+        $("#list button")?.click();
+      }
+      $("#kind").onchange = filter;
+      filter();
+    }
+    async function start() {
+      catalog = await request("catalog");
+      const h = (await request("history")).find((r) => r.kind === "trial");
+      if (h) last = await request("history/" + h.id);
+      go(0);
+    }
+    start().catch((e) => (main.textContent = e.message));
+  </script>
+</html>

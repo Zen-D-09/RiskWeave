@@ -28,3 +28,39 @@ The AI-assisted integration adds synthetic OHLCV generation, a 14-period simple 
 - [Claude Trading Skills](https://github.com/tradermonty/claude-trading-skills/tree/60eebfb7322648413b850d28ba223511ce2936ad) supplies the position sizing engine via `calculate_position`. [MIT notice](skills-LICENSE).
 
 The offline demo requires neither private data nor third-party API keys. Upstream services, market data and optional packages have their own terms.
+
+## Local workbench · A3
+
+The local application mounts the full upstream Tick Stock Panel at the root and adds a research workspace at `/riskweave/`. It uses two independent Python environments and keeps local records outside the public source files.
+
+| Component | Function | Scope |
+|---|---|---|
+| Daily risk lab | Reads historical daily bars through the panel's daily endpoint or a user-supplied CSV | Two exit bands, exposure, lot rounding and 20-return volatility annualized over 252 sessions |
+| Native panel | Opens the original application in a tab within the workbench | Upstream onboarding, providers, strategy tools, backtesting and extensions remain available subject to configuration |
+| Skill library | Searches all 81 upstream Skill documents, dependencies and scripts | Exports a task with the selected data context for an agent. Reading or exporting a Skill does not execute it. |
+| Workflow runner | Launches the upstream replay harness for 14 workflows with required-only and full-path variants | 28 offline fixture runs, including simulated manual decisions and provider responses |
+| History | Stores inputs, reports and exports locally | No trading or portfolio submission in the RiskWeave integration |
+
+### Set up locally
+
+Test platform: Apple Silicon macOS, Python 3.12, uv, Node 22, pnpm 11 and npm. Review upstream terms and setup scripts first. Both pinned source trees are downloaded on initial installation. Optional Tivelo components, data feeds, agent models and external services have separate licensing or credential requirements.
+
+```sh
+bash setup.sh
+bash start.sh
+```
+
+Open [the local workbench](http://127.0.0.1:18963/riskweave/) on the same computer. Use the original panel tab to review the onboarding terms and configure data sources. For a file-based run, supply 21–3,000 ascending daily rows with columns `date,open,high,low,close,volume` and ISO dates. The CN symbol identifies the dataset. Ensure prices have a consistent adjustment basis. The provider may return incomplete coverage. Always check dates before interpreting the comparison.
+
+The setup exposes a project-local Skill directory under `runtime/research/.agents/skills`. The agent must support local discovery. No global agent configuration is changed. For manual use, export the task from the Skill library. Check the requested market, external data and missing inputs before running it. US-specific analysis routines are not automatically valid for Chinese securities.
+
+### Verification
+
+In a second terminal, run `runtime/skills/.venv/bin/python verify.py`. This exercises all Skill document endpoints, synthetic CSV calculation, invalid input rejection, saved-record retrieval and both offline replay variants for every workflow. Test reports are saved locally. To compare the upstream replay outputs against the pinned reference files, run:
+
+```sh
+cd runtime/skills
+PATH="$PWD/.venv/bin:$PATH" .venv/bin/python scripts/workflow_replay.py check
+```
+
+The replay runner is isolated from the daily lab's market data. A passing offline replay does not establish live coverage for all services. Keep the loopback service private. The runtime directory can contain market history, credentials configured in the native panel and research notes. Never publish it.
